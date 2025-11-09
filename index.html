@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>避けて得点ゲーム（難易度上昇）</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      color: white;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      background: #222;
+      display: block;
+      margin: 0 auto;
+      border: 3px solid #555;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 24px;
+    }
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 40px;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="score">Score: 0</div>
+  <div id="gameOver">
+    💀 Game Over 💀<br>
+    <button onclick="restartGame()">もう一度</button>
+  </div>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const player = { x: 180, y: 550, width: 40, height: 40, speed: 8 };
+    let obstacles = [];
+    let score = 0;
+    let gameOver = false;
+
+    // 難易度調整用
+    let baseObstacleSpeed = 3;
+    let obstacleSpawnRate = 0.02;
+    let speedIncreaseRate = 0.0005; // 徐々に速くする
+    let maxObstacleSpeed = 15;
+
+    function drawPlayer() {
+      ctx.fillStyle = "#4CAF50";
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+    }
+
+    function drawObstacles() {
+      ctx.fillStyle = "#f44336";
+      obstacles.forEach(o => ctx.fillRect(o.x, o.y, o.width, o.height));
+    }
+
+    function moveObstacles() {
+      obstacles.forEach(o => o.y += o.speed);
+      obstacles = obstacles.filter(o => o.y < canvas.height);
+    }
+
+    function spawnObstacle() {
+      const width = Math.random() * 60 + 20;
+      const x = Math.random() * (canvas.width - width);
+      const speed = baseObstacleSpeed + Math.random() * 2;
+      obstacles.push({ x, y: -20, width, height: 20, speed });
+    }
+
+    function checkCollision() {
+      for (let o of obstacles) {
+        if (
+          player.x < o.x + o.width &&
+          player.x + player.width > o.x &&
+          player.y < o.y + o.height &&
+          player.y + player.height > o.y
+        ) {
+          gameOver = true;
+        }
+      }
+    }
+
+    function updateScore() {
+      score++;
+      document.getElementById("score").textContent = "Score: " + score;
+    }
+
+    function increaseDifficulty() {
+      // 少しずつ障害物速度・頻度アップ
+      baseObstacleSpeed = Math.min(baseObstacleSpeed + speedIncreaseRate, maxObstacleSpeed);
+      obstacleSpawnRate = Math.min(obstacleSpawnRate + 0.00005, 0.08);
+      // プレイヤーもやや早く
+      player.speed = 8 + (baseObstacleSpeed - 3) * 0.8;
+    }
+
+    function gameLoop() {
+      if (gameOver) {
+        document.getElementById("gameOver").style.display = "block";
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawPlayer();
+      drawObstacles();
+      moveObstacles();
+      checkCollision();
+      updateScore();
+      increaseDifficulty();
+
+      if (Math.random() < obstacleSpawnRate) spawnObstacle();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // プレイヤー操作
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" && player.x > 0) player.x -= player.speed;
+      if (e.key === "ArrowRight" && player.x + player.width < canvas.width)
+        player.x += player.speed;
+    });
+
+    function restartGame() {
+      obstacles = [];
+      score = 0;
+      gameOver = false;
+      player.x = 180;
+      baseObstacleSpeed = 3;
+      obstacleSpawnRate = 0.02;
+      player.speed = 8;
+      document.getElementById("gameOver").style.display = "none";
+      gameLoop();
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
